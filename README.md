@@ -1,11 +1,11 @@
 
 # Villavotown
 
-Villavicencio in 3D, in your browser. Walk, drive, ride buseta or fly over the city, alone or with friends.
-
+Villavicencio in 3D, in your browser. Walk, drive, ride buseta or fly over the city, alone por with friends.
 **[Play at villavo.town](https://villavo.town)**
 
-![Villavotown](dist/portada-og.jpg)
+![Villavotown](dist/IMG-20261230-WA1941.jpg)
+
 ## What's inside
 - The urban area of Villavicencio, with terrain, streets, buildings and trees made from open data.
 - Hundreds of places modeled on their own: from Parque Los Fundadores and the Avenida 40 to the Bioparque Los Ocarros, the Centro and the Parque del Hacha.
