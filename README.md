@@ -1,16 +1,15 @@
-# Bogotown
 
-Bogotá in 3D, in your browser. Walk, drive, ride TransMilenio or fly over the city, alone or with friends.
+# Villavotown
 
-**[Play at bogo.town](https://bogo.town)**
+Villavicencio in 3D, in your browser. Walk, drive, ride buseta or fly over the city, alone or with friends.
 
-![Bogotown](dist/portada-og.jpg)
+**[Play at villavo.town](https://villavo.town)**
 
+![Villavotown](dist/portada-og.jpg)
 ## What's inside
-
-- The urban area of Bogotá, about 371 km², with terrain, streets, buildings and trees made from open data.
-- Hundreds of places modeled on their own: from Parque de la 93 and the Séptima to Monserrate, El Campín, Universidad Nacional and the inside of El Dorado airport.
-- Cars, motorcycles, bikes, TransMilenio buses and a small plane.
+- The urban area of Villavicencio, with terrain, streets, buildings and trees made from open data.
+- Hundreds of places modeled on their own: from Parque Los Fundadores and the Avenida 40 to the Bioparque Los Ocarros, the Centro and the Parque del Hacha.
+- Cars, motorcycles, bikes, busetas and a small plane.
 - Errands, taxi and delivery jobs, homes, clothes, and rooms to play with friends.
 - Any time of day, from early morning to night.
 
