@@ -1,5 +1,4 @@
-
-# Villavotown
+# Villavicencio
 
 Villavicencio in 3D, in your browser. Walk, drive, ride buseta or fly over the city, alone por with friends.
 **[Play at villavo.town](https://villavo.town)**
