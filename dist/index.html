@@ -4,7 +4,9 @@
 <script>
 // Dentro de la página de otro sitio no se abre el juego: sale fuera.html, con el botón para venir a jugar aquí. Sólo en bogo.town: las copias
 // y el desarrollo local no cambian. Va antes de las precargas, y lo que sigue se vuelve texto para que nada alcance a arrancar.
-
+if(self==top&&/^(?:\.)?villavicencio\.town$/.test(location.hostname)){
+}
+</script>
  
 
 
