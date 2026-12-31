@@ -7,6 +7,7 @@ body{margin:0;overflow:hidden;font-family:Arial}
 #barrio{position:fixed;top:10px;left:10px;background:black;color:white;padding:8px 12px;border-radius:10px;z-index:99;font-weight:bold}
 #puntaje{position:fixed;top:50px;left:10px;background:gold;color:black;padding:8px 12px;border-radius:10px;z-index:99;font-weight:bold}
 #mision{position:fixed;top:90px;left:10px;background:#222;color:white;padding:6px 10px;border-radius:10px;z-index:99;font-size:13px}
+#vel{position:fixed;top:130px;left:10px;background:#ff0000;color:white;padding:6px 10px;border-radius:10px;z-index:99;font-weight:bold;display:none}
 #btns{position:fixed;bottom:10px;right:10px;z-index:99}
 #btns button{width:50px;height:50px;font-size:22px;margin:2px}
 #controles{position:fixed;bottom:10px;left:10px;z-index:99}
@@ -19,6 +20,7 @@ body{margin:0;overflow:hidden;font-family:Arial}
 <div id="barrio">VILLAVICENCIO - Centro</div>
 <div id="puntaje">⭐ Puntos: 0 / 10</div>
 <div id="mision">🎯 Misión: Recoge 10 monedas</div>
+<div id="vel">🚗 0 km/h</div>
 <div id="controles">
 <button id="izq">⬅️</button>
 <button id="up">⬆️</button>
@@ -48,7 +50,6 @@ sol.shadow.mapSize.set(2048,2048);
 scene.add(sol);
 let suelo=new THREE.Mesh(new THREE.PlaneGeometry(600,600), new THREE.MeshLambertMaterial({color:0x5a8a3a}));
 suelo.rotation.x=-Math.PI/2; suelo.receiveShadow=true; scene.add(suelo);
-// CALLE MAS REAL - asfalto + andenes + lineas
 let carretera=new THREE.Mesh(new THREE.PlaneGeometry(14,600), new THREE.MeshLambertMaterial({color:0x2b2b2b}));
 carretera.rotation.x=-Math.PI/2; carretera.position.y=0.1; carretera.receiveShadow=true; scene.add(carretera);
 let andenI=new THREE.Mesh(new THREE.PlaneGeometry(3,600), new THREE.MeshLambertMaterial({color:0x9a9a9a}));
@@ -58,6 +59,11 @@ andenD.rotation.x=-Math.PI/2; andenD.position.set(8.5,0.12,0); andenD.receiveSha
 for(let z=-280; z<280; z+=12){
 let linea=new THREE.Mesh(new THREE.PlaneGeometry(0.4,5), new THREE.MeshLambertMaterial({color:0xffffff}));
 linea.rotation.x=-Math.PI/2; linea.position.set(0,0.15,z); scene.add(linea);
+}
+// CEBRA - paso peatonal
+for(let i=-2;i<=2;i++){
+let cebra=new THREE.Mesh(new THREE.PlaneGeometry(1.2,3), new THREE.MeshLambertMaterial({color:0xffffff}));
+cebra.rotation.x=-Math.PI/2; cebra.position.set(i*2.5,0.16,40); scene.add(cebra);
 }
 let rio=new THREE.Mesh(new THREE.PlaneGeometry(30,600), new THREE.MeshLambertMaterial({color:0x2a7abf}));
 rio.rotation.x=-Math.PI/2; rio.position.set(120,0.1,0); scene.add(rio);
@@ -87,6 +93,12 @@ let copa=new THREE.Mesh(new THREE.SphereGeometry(2.8,8,8), new THREE.MeshLambert
 let copa2=new THREE.Mesh(new THREE.SphereGeometry(2,8,8), new THREE.MeshLambertMaterial({color:0x388e3c})); copa2.position.set(1.2,6.2,0.5); copa2.castShadow=true; g.add(copa2);
 g.position.set(x,0,z); scene.add(g);
 }
+// POSTES DE LUZ - realidad
+function poste(x,z){
+let p=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,7,8), new THREE.MeshLambertMaterial({color:0x333333})); p.position.set(x,3.5,z); p.castShadow=true; scene.add(p);
+let bombillo=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,8), new THREE.MeshLambertMaterial({color:0xffffcc})); bombillo.position.set(x,7,z); scene.add(bombillo);
+}
+poste(-11,20); poste(11,-20); poste(-11,80); poste(11,-80); poste(-11,140); poste(11,-140);
 casa(-30,20,0xfff2cc); casa(-30,-40,0xffd9c2); casa(30,60,0xd9f0ff); casa(30,-80,0xe2ffd9); casa(-60,100,0xffe0e0); casa(60,120,0xffffcc);
 edificio(-50,-100); edificio(50,-120); edificio(-70,150); edificio(70,-150);
 for(let i=0;i<25;i++){ arbol(-110+Math.random()*220, -150+Math.random()*300); }
@@ -98,9 +110,31 @@ let cab=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8), new THREE.MeshLambert
 g.position.set(x,0,z); scene.add(g); gente.push({g:g,dir:1,baseX:x});
 }
 persona(-15,30,0xff00ff); persona(15,-20,0x00ffcc); persona(-10,-50,0xffff00); persona(20,80,0xff8800); persona(-20,90,0x00ccff);
+// CARROS DE TRAFICO - van solos
+let trafico=[];
+function carroTrafico(x,z,color,vel){
+let g=new THREE.Group();
+let cuerpo=new THREE.Mesh(new THREE.BoxGeometry(3,0.8,1.6), new THREE.MeshLambertMaterial({color:color})); cuerpo.position.y=0.7; cuerpo.castShadow=true; g.add(cuerpo);
+let techo=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.7,1.4), new THREE.MeshLambertMaterial({color:color})); techo.position.y=1.4; g.add(techo);
+let ven=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.5,1.45), new THREE.MeshLambertMaterial({color:0x1a2a3a})); ven.position.y=1.4; g.add(ven);
+g.position.set(x,0,z); g.rotation.y=Math.PI/2; scene.add(g);
+trafico.push({g:g,vel:vel});
+}
+carroTrafico(-3.5,-100,0x00aa00,0.6);
+carroTrafico(3.5,50,0x0000ff,-0.5);
+carroTrafico(-3.5,120,0xffff00,0.7);
+// CARROS PARQUEADOS
+function carroParqueado(x,z,color){
+let g=new THREE.Group();
+let cuerpo=new THREE.Mesh(new THREE.BoxGeometry(3,0.8,1.6), new THREE.MeshLambertMaterial({color:color})); cuerpo.position.y=0.7; cuerpo.castShadow=true; g.add(cuerpo);
+let techo=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.7,1.4), new THREE.MeshLambertMaterial({color:color})); techo.position.y=1.4; g.add(techo);
+g.position.set(x,0,z); g.rotation.y=Math.PI/2; scene.add(g);
+}
+carroParqueado(-12,-10,0xffffff); carroParqueado(12,30,0x222222);
 let monedas=[]; let puntos=0;
 let puntosEl=document.getElementById('puntaje');
 let misionEl=document.getElementById('mision');
+let velEl=document.getElementById('vel');
 function moneda(x,z){
 let m=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,0.2,16), new THREE.MeshLambertMaterial({color:0xffd700})); m.rotation.x=Math.PI/2; m.position.set(x,1.5,z); m.castShadow=true; scene.add(m); monedas.push(m);
 }
@@ -125,7 +159,7 @@ llanta(-1,0.9); llanta(1,0.9); llanta(-1,-0.9); llanta(1,-0.9);
 carro.position.set(5,0,5); scene.add(carro);
 let enCarro=false;
 let btnCarro=document.getElementById('carroBtn');
-function toggleCarro(){ enCarro=!enCarro; if(enCarro){ jugador.position.set(carro.position.x,0,carro.position.z); btnCarro.textContent='🚶 BAJARSE'; } else { btnCarro.textContent='🚗 CARRO'; } }
+function toggleCarro(){ enCarro=!enCarro; if(enCarro){ jugador.position.set(carro.position.x,0,carro.position.z); btnCarro.textContent='🚶 BAJARSE'; velEl.style.display='block'; } else { btnCarro.textContent='🚗 CARRO'; velEl.style.display='none'; } }
 btnCarro.addEventListener('touchstart',toggleCarro);
 btnCarro.addEventListener('click',toggleCarro);
 let angulo=0; let altoCam=26;
@@ -155,7 +189,8 @@ if(teclas['ArrowRight']) mx=1;
 jugador.position.x+=(adelanteX*mz+ladoX*mx)*v;
 jugador.position.z+=(adelanteZ*mz+ladoZ*mx)*v;
 if(mx!=0||mz!=0){ jugador.rotation.y=Math.atan2(adelanteX*mz+ladoX*mx, adelanteZ*mz+ladoZ*mx); }
-if(enCarro){ carro.position.set(jugador.position.x,0,jugador.position.z); carro.rotation.y=jugador.rotation.y+Math.PI/2; jugador.visible=false; } else { jugador.visible=true; }
+if(enCarro){ carro.position.set(jugador.position.x,0,jugador.position.z); carro.rotation.y=jugador.rotation.y+Math.PI/2; jugador.visible=false; if(mx!=0||mz!=0){ velEl.textContent='🚗 '+Math.round(v*100)+' km/h'; } else { velEl.textContent='🚗 0 km/h'; } } else { jugador.visible=true; }
+for(let t of trafico){ t.g.position.z+=t.vel; if(t.g.position.z>290) t.g.position.z=-290; if(t.g.position.z<-290) t.g.position.z=290; }
 for(let p of gente){ p.g.position.x+=0.03*p.dir; if(Math.abs(p.g.position.x-p.baseX)>5) p.dir*=-1; }
 for(let i=monedas.length-1;i>=0;i--){ let m=monedas[i]; m.rotation.z+=0.05; let dx=m.position.x-jugador.position.x; let dz=m.position.z-jugador.position.z; if(Math.sqrt(dx*dx+dz*dz)<2){ scene.remove(m); monedas.splice(i,1); puntos++; puntosEl.textContent='⭐ Puntos: '+puntos+' / 10'; if(puntos>=10){ misionEl.textContent='🏆 ¡GANASTE! ¡Misión completa!'; } } }
 let x=jugador.position.x, z=jugador.position.z;
