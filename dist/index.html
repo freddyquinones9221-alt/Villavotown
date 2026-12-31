@@ -9,7 +9,6 @@ body{margin:0;overflow:hidden;font-family:Arial}
 #mision{position:fixed;top:90px;left:10px;background:#222;color:white;padding:6px 10px;border-radius:10px;z-index:99;font-size:13px}
 #vel{position:fixed;top:130px;left:10px;background:#ff0000;color:white;padding:6px 10px;border-radius:10px;z-index:99;font-weight:bold;display:none}
 #sema{position:fixed;top:170px;left:10px;background:#111;color:white;padding:6px 10px;border-radius:10px;z-index:99;font-weight:bold}
-#tiendaMsg{position:fixed;top:210px;left:10px;background:#00aa00;color:white;padding:8px 12px;border-radius:10px;z-index:99;font-weight:bold;display:none}
 #btns{position:fixed;bottom:10px;right:10px;z-index:99}
 #btns button{width:50px;height:50px;font-size:22px;margin:2px}
 #controles{position:fixed;bottom:10px;left:10px;z-index:99}
@@ -20,11 +19,10 @@ body{margin:0;overflow:hidden;font-family:Arial}
 </head>
 <body>
 <div id="barrio">VILLAVICENCIO - Centro</div>
-<div id="puntaje">⭐ Puntos: 0</div>
-<div id="mision">🎯 Misión: Visita las tiendas y recoge 10 monedas</div>
+<div id="puntaje">⭐ Puntos: 0 / 10</div>
+<div id="mision">🎯 Misión: Recoge 10 monedas</div>
 <div id="vel">🚗 0 km/h</div>
 <div id="sema">🚦 VERDE</div>
-<div id="tiendaMsg">🛒 Estás en la tienda</div>
 <div id="controles">
 <button id="izq">⬅️</button>
 <button id="up">⬆️</button>
@@ -54,8 +52,10 @@ sol.shadow.mapSize.set(2048,2048);
 scene.add(sol);
 let suelo=new THREE.Mesh(new THREE.PlaneGeometry(600,600), new THREE.MeshLambertMaterial({color:0x5a8a3a}));
 suelo.rotation.x=-Math.PI/2; suelo.receiveShadow=true; scene.add(suelo);
+// CALLE VERTICAL
 let carretera=new THREE.Mesh(new THREE.PlaneGeometry(14,600), new THREE.MeshLambertMaterial({color:0x2b2b2b}));
 carretera.rotation.x=-Math.PI/2; carretera.position.y=0.1; carretera.receiveShadow=true; scene.add(carretera);
+// CALLE HORIZONTAL - DOBLE CALLE
 let carretera2=new THREE.Mesh(new THREE.PlaneGeometry(600,14), new THREE.MeshLambertMaterial({color:0x2b2b2b}));
 carretera2.rotation.x=-Math.PI/2; carretera2.position.y=0.1; carretera2.receiveShadow=true; scene.add(carretera2);
 let andenI=new THREE.Mesh(new THREE.PlaneGeometry(3,600), new THREE.MeshLambertMaterial({color:0x9a9a9a}));
@@ -80,6 +80,7 @@ cebra.rotation.x=-Math.PI/2; cebra.position.set(i*2.5,0.16,40); scene.add(cebra)
 }
 let rio=new THREE.Mesh(new THREE.PlaneGeometry(30,600), new THREE.MeshLambertMaterial({color:0x2a7abf}));
 rio.rotation.x=-Math.PI/2; rio.position.set(120,0.1,0); scene.add(rio);
+// SEMAFOROS
 let semaforos=[];
 function semaforo(x,z){
 let g=new THREE.Group();
@@ -93,33 +94,6 @@ semaforos.push({rojo:rojo,amar:amar,verde:verde});
 }
 semaforo(11,11); semaforo(-11,-11); semaforo(11,-11); semaforo(-11,11);
 let semaEstado='VERDE'; let semaTiempo=0;
-// TIENDAS SIN TEXTO - SOLO COLORES PARA QUE NO SE DAÑE
-let tiendas=[];
-function tienda(x,z,nombre,colorFondo,colorToldo){
-let g=new THREE.Group();
-let base=new THREE.Mesh(new THREE.BoxGeometry(14,6,10), new THREE.MeshLambertMaterial({color:0xffffff})); base.position.y=3; base.castShadow=true; base.receiveShadow=true; g.add(base);
-let letrero=new THREE.Mesh(new THREE.BoxGeometry(10,2.5,0.3), new THREE.MeshLambertMaterial({color:colorFondo})); letrero.position.set(0,6.5,5.1); g.add(letrero);
-let toldo=new THREE.Mesh(new THREE.BoxGeometry(14,0.3,3), new THREE.MeshLambertMaterial({color:colorToldo})); toldo.position.set(0,4.2,6); g.add(toldo);
-let puerta=new THREE.Mesh(new THREE.BoxGeometry(3,3.5,0.2), new THREE.MeshLambertMaterial({color:0x222222})); puerta.position.set(0,1.75,5.05); g.add(puerta);
-let vitrinaI=new THREE.Mesh(new THREE.BoxGeometry(4,2.5,0.2), new THREE.MeshLambertMaterial({color:0x9fd4ff})); vitrinaI.position.set(-4.5,2.5,5.05); g.add(vitrinaI);
-let vitrinaD=new THREE.Mesh(new THREE.BoxGeometry(4,2.5,0.2), new THREE.MeshLambertMaterial({color:0x9fd4ff})); vitrinaD.position.set(4.5,2.5,5.05); g.add(vitrinaD);
-g.position.set(x,0,z); scene.add(g);
-tiendas.push({x:x,z:z,nombre:nombre,visitada:false});
-}
-function centroComercial(x,z){
-let g=new THREE.Group();
-let base=new THREE.Mesh(new THREE.BoxGeometry(30,14,20), new THREE.MeshLambertMaterial({color:0xe8e8e8})); base.position.y=7; base.castShadow=true; base.receiveShadow=true; g.add(base);
-let letrero=new THREE.Mesh(new THREE.BoxGeometry(22,3,0.3), new THREE.MeshLambertMaterial({color:0xff6600})); letrero.position.set(0,12,10.1); g.add(letrero);
-for(let i=-1;i<=1;i++){ for(let f=0;f<2;f++){ let v=new THREE.Mesh(new THREE.BoxGeometry(4,3,0.2), new THREE.MeshLambertMaterial({color:0x2a3a4a})); v.position.set(i*8, 5+f*5, 10.05); g.add(v); } }
-let entrada=new THREE.Mesh(new THREE.BoxGeometry(6,5,0.3), new THREE.MeshLambertMaterial({color:0x87ceeb})); entrada.position.set(0,2.5,10.1); g.add(entrada);
-let parqueo=new THREE.Mesh(new THREE.PlaneGeometry(34,12), new THREE.MeshLambertMaterial({color:0x666666})); parqueo.rotation.x=-Math.PI/2; parqueo.position.set(0,0.13,16); g.add(parqueo);
-g.position.set(x,0,z); scene.add(g);
-tiendas.push({x:x,z:z,nombre:'CENTRO COMERCIAL',visitada:false});
-}
-tienda(-35,35,'TIENDA LA ESQUINA',0x009900,0xff0000);
-tienda(35,-35,'SUPERMERCADO',0x0000cc,0xffff00);
-tienda(-35,-50,'PANADERIA',0xff6600,0xffffff);
-centroComercial(50,60);
 function ventana(x,y,z,parent){
 let v=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.1), new THREE.MeshLambertMaterial({color:0x9fd4ff}));
 v.position.set(x,y,z); parent.add(v);
@@ -151,7 +125,7 @@ let p=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,7,8), new THREE.MeshLa
 let bombillo=new THREE.Mesh(new THREE.SphereGeometry(0.5,8,8), new THREE.MeshLambertMaterial({color:0xffffcc})); bombillo.position.set(x,7,z); scene.add(bombillo);
 }
 poste(-11,20); poste(11,-20); poste(-11,80); poste(11,-80); poste(-11,140); poste(11,-140); poste(40,11); poste(-40,-11);
-casa(-30,90,0xfff2cc); casa(-30,-90,0xffd9c2); casa(30,120,0xd9f0ff); casa(-60,100,0xffe0e0); casa(60,120,0xffffcc); casa(-60,-80,0xffe0ff);
+casa(-30,20,0xfff2cc); casa(-30,-40,0xffd9c2); casa(30,60,0xd9f0ff); casa(30,-80,0xe2ffd9); casa(-60,100,0xffe0e0); casa(60,120,0xffffcc); casa(-40,40,0xffe0ff); casa(40,-40,0xd9ffcc);
 edificio(-50,-100); edificio(50,-120); edificio(-70,150); edificio(70,-150);
 for(let i=0;i<25;i++){ arbol(-110+Math.random()*220, -150+Math.random()*300); }
 let gente=[];
@@ -184,4 +158,93 @@ let cuerpo=new THREE.Mesh(new THREE.BoxGeometry(3,0.8,1.6), new THREE.MeshLamber
 let techo=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.7,1.4), new THREE.MeshLambertMaterial({color:color})); techo.position.y=1.4; g.add(techo);
 g.position.set(x,0,z); g.rotation.y=Math.PI/2; scene.add(g);
 }
-carroParqueado(-12,-10,0xffffff); carroParqueado(12,30,0x222222
+carroParqueado(-12,-10,0xffffff); carroParqueado(12,30,0x222222); carroParqueado(-12,60,0x00ff00);
+let monedas=[]; let puntos=0;
+let puntosEl=document.getElementById('puntaje');
+let misionEl=document.getElementById('mision');
+let velEl=document.getElementById('vel');
+let semaEl=document.getElementById('sema');
+function moneda(x,z){
+let m=new THREE.Mesh(new THREE.CylinderGeometry(0.8,0.8,0.2,16), new THREE.MeshLambertMaterial({color:0xffd700})); m.rotation.x=Math.PI/2; m.position.set(x,1.5,z); m.castShadow=true; scene.add(m); monedas.push(m);
+}
+moneda(10,10); moneda(-10,30); moneda(15,-30); moneda(-15,-60); moneda(5,50); moneda(-5,80); moneda(12,-80); moneda(-12,110); moneda(8,-110); moneda(-8,130);
+let jugador=new THREE.Group();
+let camisa=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.7), new THREE.MeshLambertMaterial({color:0x1e90ff})); camisa.position.y=1.6; camisa.castShadow=true; jugador.add(camisa);
+let cabeza=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9), new THREE.MeshLambertMaterial({color:0xffcc99})); cabeza.position.y=2.8; cabeza.castShadow=true; jugador.add(cabeza);
+let pelo=new THREE.Mesh(new THREE.BoxGeometry(1,0.4,1), new THREE.MeshLambertMaterial({color:0x1a1a1a})); pelo.position.y=3.35; jugador.add(pelo);
+let piernaI=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaI.position.set(-0.32,0.45,0); jugador.add(piernaI);
+let piernaD=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaD.position.set(0.32,0.45,0); jugador.add(piernaD);
+let brazoI=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoI.position.set(-0.85,1.6,0); jugador.add(brazoI);
+let brazoD=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoD.position.set(0.85,1.6,0); jugador.add(brazoD);
+scene.add(jugador);
+let carro=new THREE.Group();
+let cuerpoCarro=new THREE.Mesh(new THREE.BoxGeometry(3,0.8,1.6), new THREE.MeshLambertMaterial({color:0xd90429})); cuerpoCarro.position.y=0.7; cuerpoCarro.castShadow=true; carro.add(cuerpoCarro);
+let techoCarro=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.7,1.4), new THREE.MeshLambertMaterial({color:0xd90429})); techoCarro.position.y=1.4; techoCarro.castShadow=true; carro.add(techoCarro);
+let ventanaCarro=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.5,1.45), new THREE.MeshLambertMaterial({color:0x1a2a3a})); ventanaCarro.position.y=1.4; carro.add(ventanaCarro);
+let faroI=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.25,0.35), new THREE.MeshLambertMaterial({color:0xffffaa})); faroI.position.set(1.55,0.7,0.5); carro.add(faroI);
+let faroD=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.25,0.35), new THREE.MeshLambertMaterial({color:0xffffaa})); faroD.position.set(1.55,0.7,-0.5); carro.add(faroD);
+function llanta(x,z){ let l=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.3,12), new THREE.MeshLambertMaterial({color:0x111111})); l.rotation.x=Math.PI/2; l.position.set(x,0.42,z); l.castShadow=true; carro.add(l); }
+llanta(-1,0.9); llanta(1,0.9); llanta(-1,-0.9); llanta(1,-0.9);
+let glorieta=new THREE.Mesh(new THREE.CylinderGeometry(8,8,1,20), new THREE.MeshLambertMaterial({color:0x9a9a9a}));
+glorieta.position.set(0,0.5,0); scene.add(glorieta);
+let enCarro=false;
+let btnCarro=document.getElementById('carroBtn');
+function toggleCarro(){ enCarro=!enCarro; if(enCarro){ jugador.position.set(carro.position.x,0,carro.position.z); btnCarro.textContent='🚶 BAJARSE'; velEl.style.display='block'; } else { btnCarro.textContent='🚗 CARRO'; velEl.style.display='none'; } }
+btnCarro.addEventListener('touchstart',toggleCarro);
+btnCarro.addEventListener('click',toggleCarro);
+let angulo=0; let altoCam=26;
+let teclas={}; let corriendo=false;
+addEventListener('keydown',e=>{ teclas[e.key]=true; if(e.key=='Shift') corriendo=true; });
+addEventListener('keyup',e=>{ teclas[e.key]=false; if(e.key=='Shift') corriendo=false; });
+function bind(id,key){ let b=document.getElementById(id); if(!b) return; b.addEventListener('touchstart',e=>{ e.preventDefault(); teclas[key]=true; }); b.addEventListener('touchend',()=>{ teclas[key]=false; }); b.addEventListener('mousedown',()=>{ teclas[key]=true; }); b.addEventListener('mouseup',()=>{ teclas[key]=false; }); }
+bind('up','ArrowUp'); bind('down','ArrowDown'); bind('izq','ArrowLeft'); bind('der','ArrowRight');
+let btnCorrer=document.getElementById('correrBtn');
+btnCorrer.addEventListener('touchstart',()=>{ corriendo=true; });
+btnCorrer.addEventListener('touchend',()=>{ corriendo=false; });
+document.getElementById('camIzq').addEventListener('touchstart',()=>{ angulo+=0.3; });
+document.getElementById('camDer').addEventListener('touchstart',()=>{ angulo-=0.3; });
+document.getElementById('camIzq').addEventListener('click',()=>{ angulo+=0.3; });
+document.getElementById('camDer').addEventListener('click',()=>{ angulo-=0.3; });
+let barrioEl=document.getElementById('barrio');
+function animate(){
+requestAnimationFrame(animate);
+semaTiempo++;
+if(semaTiempo>300){ semaTiempo=0; semaEstado=semaEstado==='VERDE'?'ROJO':'VERDE'; semaEl.textContent='🚦 '+semaEstado; for(let s of semaforos){ if(semaEstado==='VERDE'){ s.verde.material.color.setHex(0x00ff00); s.rojo.material.color.setHex(0x330000); } else { s.verde.material.color.setHex(0x003300); s.rojo.material.color.setHex(0xff0000); } } }
+let v=enCarro?0.7:(corriendo?0.6:0.28);
+let adelanteX=Math.sin(angulo), adelanteZ=Math.cos(angulo);
+let ladoX=Math.cos(angulo), ladoZ=-Math.sin(angulo);
+let mx=0, mz=0;
+if(teclas['ArrowUp']) mz=1;
+if(teclas['ArrowDown']) mz=-1;
+if(teclas['ArrowLeft']) mx=-1;
+if(teclas['ArrowRight']) mx=1;
+jugador.position.x+=(adelanteX*mz+ladoX*mx)*v;
+jugador.position.z+=(adelanteZ*mz+ladoZ*mx)*v;
+if(mx!=0||mz!=0){ jugador.rotation.y=Math.atan2(adelanteX*mz+ladoX*mx, adelanteZ*mz+ladoZ*mx); }
+if(enCarro){ carro.position.set(jugador.position.x,0,jugador.position.z); carro.rotation.y=jugador.rotation.y+Math.PI/2; jugador.visible=false; if(mx!=0||mz!=0){ velEl.textContent='🚗 '+Math.round(v*100)+' km/h'; } else { velEl.textContent='🚗 0 km/h'; } } else { jugador.visible=true; }
+for(let t of trafico){
+let cercaCruce=false;
+if(!t.h && Math.abs(t.g.position.z)<20) cercaCruce=true;
+if(t.h && Math.abs(t.g.position.x)<20) cercaCruce=true;
+if(!(cercaCruce && semaEstado==='ROJO')){
+if(t.h) t.g.position.x+=t.vel; else t.g.position.z+=t.vel;
+}
+if(t.g.position.z>290) t.g.position.z=-290; if(t.g.position.z<-290) t.g.position.z=290;
+if(t.g.position.x>290) t.g.position.x=-290; if(t.g.position.x<-290) t.g.position.x=290;
+}
+for(let p of gente){ p.g.position.x+=0.03*p.dir; if(Math.abs(p.g.position.x-p.baseX)>5) p.dir*=-1; }
+for(let i=monedas.length-1;i>=0;i--){ let m=monedas[i]; m.rotation.z+=0.05; let dx=m.position.x-jugador.position.x; let dz=m.position.z-jugador.position.z; if(Math.sqrt(dx*dx+dz*dz)<2){ scene.remove(m); monedas.splice(i,1); puntos++; puntosEl.textContent='⭐ Puntos: '+puntos+' / 10'; if(puntos>=10){ misionEl.textContent='🏆 ¡GANASTE! ¡Misión completa!'; } } }
+let x=jugador.position.x, z=jugador.position.z;
+barrioEl.textContent='ANILLO VIAL - '+b;
+
+let dist=30;
+let camX=jugador.position.x+Math.sin(angulo)*dist;
+let camZ=jugador.position.z+Math.cos(angulo)*dist;
+camera.position.set(camX,altoCam,camZ);
+camera.lookAt(x,2,z);
+renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
