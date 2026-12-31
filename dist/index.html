@@ -1,57 +1,62 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>VILLAVICENCIO CAMARA</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
-#hud{position:fixed;top:10px;left:10px;z-index:10;background:rgba(0,0,0,.75);color:white;padding:10px;border-radius:12px;pointer-events:none}
-#hud h1{margin:0;font-size:18px}
-#hud p{margin:2px 0;font-size:13px}
-#ayuda{position:fixed;top:10px;right:10px;z-index:10;background:rgba(255,255,255,.9);padding:6px 10px;border-radius:20px;font-size:12px;pointer-events:none}
-#controls{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:6px;align-items:center}
-#controls button{width:55px;height:55px;font-size:24px;border-radius:50%;border:2px solid white;background:rgba(0,0,0,.65);color:white}
-#run{width:62px;height:62px;background:#FF5722;font-size:11px;font-weight:bold}
-#camBtns{position:fixed;bottom:95px;right:15px;z-index:20;display:flex;gap:8px}
-#camBtns button{width:50px;height:50px;font-size:22px;border-radius:50%;border:2px solid white;background:rgba(0,100,255,.8);color:white}
+body{margin:0;overflow:hidden;font-family:Arial}
+#barrio{position:fixed;top:10px;left:10px;background:black;color:white;padding:8px 12px;border-radius:10px;z-index:99;font-weight:bold}
+#btns{position:fixed;bottom:10px;right:10px;z-index:99}
+#btns button{width:50px;height:50px;font-size:22px;margin:2px}
+#controles{position:fixed;bottom:10px;left:10px;z-index:99}
+#controles button{width:60px;height:60px;font-size:26px;margin:2px}
+#carroBtn{position:fixed;bottom:115px;right:10px;z-index:99;padding:12px;background:#ff0000;color:white;border:none;border-radius:10px;font-weight:bold}
+#correrBtn{position:fixed;bottom:170px;right:10px;z-index:99;padding:12px;background:#ffcc00;border:none;border-radius:10px;font-weight:bold}
 </style>
 </head>
 <body>
-<div id="hud"><h1>📍 VILLAVICENCIO</h1><p id="barrio">Estas en: Centro</p><p>Arrastra para girar cámara</p></div>
-<div id="ayuda">👆 Arrastra pantalla = girar</div>
-<div id="camBtns"><button id="camIzq">↩️</button><button id="camDer">↪️</button></div>
-<div id="controls"><button id="izq">⬅️</button><button id="up">⬆️</button><button id="der">➡️</button><button id="down">⬇️</button><button id="run">🏃<br>CORRER</button></div>
+<div id="barrio">Centro</div>
+<div id="controles">
+<button id="izq">⬅️</button>
+<button id="up">⬆️</button>
+<button id="der">➡️</button><br>
+<button id="down">⬇️</button>
+</div>
+<div id="btns"><button id="camIzq">↩️</button><button id="camDer">↪️</button></div>
+<button id="carroBtn">🚗 CARRO</button>
+<button id="correrBtn">CORRER</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb);
-let camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,900);
-let renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); document.body.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,0.9));
-let sol=new THREE.DirectionalLight(0xffffff,0.7); sol.position.set(80,150,80); scene.add(sol);
-let suelo=new THREE.Mesh(new THREE.PlaneGeometry(300,520),new THREE.MeshLambertMaterial({color:0x5da85d})); suelo.rotation.x=-Math.PI/2; scene.add(suelo);
-function calle(x,z,w,l,color=0x333333){let c=new THREE.Mesh(new THREE.BoxGeometry(w,0.3,l),new THREE.MeshLambertMaterial({color:color})); c.position.set(x,0.15,z); scene.add(c);}
-calle(105,0,22,520,0x1E90FF);
-calle(0,0,10,520,0x222222); calle(-40,0,6,520); calle(40,0,6,520);
-calle(0,-240,10,40,0x444444); calle(0,240,10,40,0x444444);
-calle(0,-170,220,7); calle(0,-80,220,7); calle(0,0,220,7); calle(0,80,220,7); calle(0,160,220,7); calle(0,220,220,7);
-function edificio(x,z,w,h,d,color){let e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:color})); e.position.set(x,h/2,z); scene.add(e); let t=new THREE.Mesh(new THREE.BoxGeometry(w+0.5,0.5,d+0.5),new THREE.MeshLambertMaterial({color:0x222222})); t.position.set(x,h+0.2,z); scene.add(t);}
-function casa(x,z,color){let b=new THREE.Mesh(new THREE.BoxGeometry(6,4,6),new THREE.MeshLambertMaterial({color:color})); b.position.set(x,2,z); scene.add(b); let te=new THREE.Mesh(new THREE.ConeGeometry(5,3,4),new THREE.MeshLambertMaterial({color:0x8B0000})); te.position.set(x,5.5,z); te.rotation.y=Math.PI/4; scene.add(te); let p=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.5,0.3),new THREE.MeshLambertMaterial({color:0x5C3317})); p.position.set(x,1.25,z+3.1); scene.add(p);}
-for(let i=0;i<5;i++){ casa(-50+i*10,-190,0xFFFF00); casa(-50+i*10,-175,0xFFFFFF); }
-edificio(-30,-160,10,16,10,0xFFD700);
-edificio(-20,-20,11,24,11,0xE8E8E8); edificio(-20,20,11,19,11,0xFFD700); edificio(20,-20,12,28,12,0xB0C4DE); edificio(20,20,11,21,11,0xFFFFFF); edificio(-60,-20,10,16,10,0xFFA500); edificio(60,20,10,24,10,0x9370DB);
-casa(-15,15,0xFFFFCC); casa(-25,15,0xFFCCCC); casa(15,15,0xCCE5FF);
-for(let i=0;i<5;i++){ casa(-60+i*10,100,0xFF9999); casa(-60+i*10,115,0x99FF99); }
-edificio(-30,105,10,18,10,0x00CED1);
-for(let i=0;i<8;i++){ casa(-40+i*10,200,0xFFCC99); casa(-40+i*10,215,0xCCFFCC); casa(-70,190+i*10,0xFFFF99); }
-edificio(-20,200,10,20,10,0x00BFFF); edificio(30,210,10,18,10,0xFF6347);
-for(let i=0;i<5;i++){ casa(50+i*10,190,0xFFAAFF); casa(50+i*10,205,0xAAFFFF); }
-for(let i=0;i<5;i++){ casa(-100+i*10,170,0x99CCFF); casa(-100+i*10,185,0xFFFFAA); }
-for(let i=0;i<20;i++){ casa(-100+Math.random()*180,-120+Math.random()*340,0xFFFFFF); }
-for(let i=0;i<12;i++){ edificio(-80+Math.random()*140,-150+Math.random()*300,8,10+Math.random()*12,8,0xD3D3D3); }
-function arbol(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,4),new THREE.MeshLambertMaterial({color:0x5C3317})); t.position.set(x,2,z); scene.add(t); let h=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,8),new THREE.MeshLambertMaterial({color:0x006400})); h.position.set(x,5.5,z); scene.add(h);}
-for(let i=0;i<50;i++){ arbol(-130+Math.random()*230,-240+Math.random()*480); }
-
+let scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+let camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,1000);
+let renderer=new THREE.WebGLRenderer();
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+let luz=new THREE.AmbientLight(0xffffff,1); scene.add(luz);
+let suelo=new THREE.Mesh(new THREE.PlaneGeometry(600,600), new THREE.MeshLambertMaterial({color:0x4caf50}));
+suelo.rotation.x=-Math.PI/2; scene.add(suelo);
+let carretera=new THREE.Mesh(new THREE.PlaneGeometry(20,600), new THREE.MeshLambertMaterial({color:0x333333}));
+carretera.rotation.x=-Math.PI/2; carretera.position.y=0.1; scene.add(carretera);
+let rio=new THREE.Mesh(new THREE.PlaneGeometry(30,600), new THREE.MeshLambertMaterial({color:0x3498db}));
+rio.rotation.x=-Math.PI/2; rio.position.set(120,0.1,0); scene.add(rio);
+function casa(x,z){
+let g=new THREE.Group();
+let base=new THREE.Mesh(new THREE.BoxGeometry(8,5,8), new THREE.MeshLambertMaterial({color:0xffffff})); base.position.y=2.5; g.add(base);
+let techo=new THREE.Mesh(new THREE.ConeGeometry(6,3,4), new THREE.MeshLambertMaterial({color:0xff0000})); techo.position.y=6.5; techo.rotation.y=Math.PI/4; g.add(techo);
+g.position.set(x,0,z); scene.add(g);
+}
+function edificio(x,z){
+let b=new THREE.Mesh(new THREE.BoxGeometry(12,18,12), new THREE.MeshLambertMaterial({color:0xdddddd})); b.position.set(x,9,z); scene.add(b);
+let t=new THREE.Mesh(new THREE.BoxGeometry(13,1,13), new THREE.MeshLambertMaterial({color:0xcc0000})); t.position.set(x,18.5,z); scene.add(t);
+}
+function arbol(x,z){
+let tronco=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,3,8), new THREE.MeshLambertMaterial({color:0x8b4513})); tronco.position.set(x,1.5,z); scene.add(tronco);
+let copa=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,8), new THREE.MeshLambertMaterial({color:0x2ecc71})); copa.position.set(x,4.5,z); scene.add(copa);
+}
+casa(-30,20); casa(-30,-40); casa(30,60); casa(30,-80); casa(-60,100); casa(60,120);
+edificio(-50,-100); edificio(50,-120); edificio(-70,150); edificio(70,-150);
+for(let i=0;i<20;i++){ arbol(-100+Math.random()*200, -150+Math.random()*300); }
+// JUGADOR MAS REAL
 let jugador=new THREE.Group();
 let camisa=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.7), new THREE.MeshLambertMaterial({color:0x1e90ff})); camisa.position.y=1.6; jugador.add(camisa);
 let cabeza=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9), new THREE.MeshLambertMaterial({color:0xffcc99})); cabeza.position.y=2.8; jugador.add(cabeza);
@@ -61,51 +66,60 @@ let ojoD=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.15,0.05), new THREE.MeshLam
 let piernaI=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaI.position.set(-0.32,0.45,0); jugador.add(piernaI);
 let piernaD=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaD.position.set(0.32,0.45,0); jugador.add(piernaD);
 let brazoI=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoI.position.set(-0.85,1.6,0); jugador.add(brazoI);
+let brazoD=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoD.position.set(0.85,1.6,0); jugador.add(brazoD);
+scene.add(jugador);
+// CARRO
 let carro=new THREE.Group();
 let cuerpoCarro=new THREE.Mesh(new THREE.BoxGeometry(3,0.8,1.6), new THREE.MeshLambertMaterial({color:0xff0000})); cuerpoCarro.position.y=0.7; carro.add(cuerpoCarro);
 let techoCarro=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.7,1.4), new THREE.MeshLambertMaterial({color:0xff0000})); techoCarro.position.y=1.4; carro.add(techoCarro);
-let llanta1=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta1.rotation.x=Math.PI/2; llanta1.position.set(-1,0.4,0.9); carro.add(llanta1);
-let llanta2=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta2.rotation.x=Math.PI/2; llanta2.position.set(1,0.4,0.9); carro.add(llanta2);
-let llanta3=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta3.rotation.x=Math.PI/2; llanta3.position.set(-1,0.4,-0.9); carro.add(llanta3);
-let llanta4=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta4.rotation.x=Math.PI/2; llanta4.position.set(1,0.4,-0.9); carro.add(llanta4);
+let ventanaCarro=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.5,1.45), new THREE.MeshLambertMaterial({color:0x87ceeb})); ventanaCarro.position.y=1.4; carro.add(ventanaCarro);
+function llanta(x,z){ let l=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); l.rotation.x=Math.PI/2; l.position.set(x,0.4,z); carro.add(l); }
+llanta(-1,0.9); llanta(1,0.9); llanta(-1,-0.9); llanta(1,-0.9);
 carro.position.set(5,0,5); scene.add(carro);
 let enCarro=false;
-let btnCarro=document.createElement('button'); btnCarro.textContent='🚗 CARRO'; btnCarro.style.position='fixed'; btnCarro.style.bottom='110px'; btnCarro.style.right='10px'; btnCarro.style.zIndex='99'; btnCarro.style.padding='12px'; document.body.appendChild(btnCarro);
+let btnCarro=document.getElementById('carroBtn');
 btnCarro.addEventListener('touchstart',()=>{ enCarro=!enCarro; if(enCarro){ jugador.position.set(carro.position.x,0,carro.position.z); btnCarro.textContent='🚶 BAJARSE'; } else { btnCarro.textContent='🚗 CARRO'; } });
-scene.add(jugador);
-// CAMARA QUE GIRA
-let angulo=0; // 0 = detras del jugador
-let arrastrando=false, ultimoX=0, ultimoY=0, altoCam=26;
+btnCarro.addEventListener('click',()=>{ enCarro=!enCarro; if(enCarro){ jugador.position.set(carro.position.x,0,carro.position.z); btnCarro.textContent='🚶 BAJARSE'; } else { btnCarro.textContent='🚗 CARRO'; } });
+// CAMARA Y MOVIMIENTO
+let angulo=0; let altoCam=26;
 let teclas={}; let corriendo=false;
-addEventListener('keydown',e=>teclas[e.key]=true); addEventListener('keyup',e=>teclas[e.key]=false);
-function bind(id,key){let b=document.getElementById(id); b.addEventListener('touchstart',e=>{e.preventDefault(); e.stopPropagation(); teclas[key]=true}); b.addEventListener('touchend',e=>{e.stopPropagation(); teclas[key]=false}); b.addEventListener('mousedown',e=>{e.stopPropagation(); teclas[key]=true}); b.addEventListener('mouseup',()=>teclas[key]=false);}
+addEventListener('keydown',e=>{ teclas[e.key]=true; if(e.key=='Shift') corriendo=true; });
+addEventListener('keyup',e=>{ teclas[e.key]=false; if(e.key=='Shift') corriendo=false; });
+function bind(id,key){ let b=document.getElementById(id); if(!b) return; b.addEventListener('touchstart',e=>{ e.preventDefault(); teclas[key]=true; }); b.addEventListener('touchend',()=>{ teclas[key]=false; }); b.addEventListener('mousedown',()=>{ teclas[key]=true; }); b.addEventListener('mouseup',()=>{ teclas[key]=false; }); }
 bind('up','ArrowUp'); bind('down','ArrowDown'); bind('izq','ArrowLeft'); bind('der','ArrowRight');
-let rb=document.getElementById('run'); rb.addEventListener('touchstart',e=>{e.preventDefault(); e.stopPropagation(); corriendo=true}); rb.addEventListener('touchend',()=>corriendo=false); rb.addEventListener('mousedown',e=>{e.stopPropagation(); corriendo=true}); rb.addEventListener('mouseup',()=>corriendo=false);
-// BOTONES GIRAR CAMARA
-document.getElementById('camIzq').addEventListener('touchstart',e=>{e.preventDefault(); angulo-=0.5}); document.getElementById('camIzq').addEventListener('click',()=>angulo-=0.5);
-document.getElementById('camDer').addEventListener('touchstart',e=>{e.preventDefault(); angulo+=0.5}); document.getElementById('camDer').addEventListener('click',()=>angulo+=0.5);
-// ARRASTRAR EN PANTALLA PARA GIRAR CAMARA
-renderer.domElement.addEventListener('touchstart',e=>{ if(e.touches.length==1){ arrastrando=true; ultimoX=e.touches[0].clientX; ultimoY=e.touches[0].clientY; }});
-renderer.domElement.addEventListener('touchmove',e=>{ if(arrastrando && e.touches.length==1){ let dx=e.touches[0].clientX-ultimoX; let dy=e.touches[0].clientY-ultimoY; angulo+=dx*0.01; altoCam+=dy*0.05; if(altoCam<10) altoCam=10; if(altoCam>60) altoCam=60; ultimoX=e.touches[0].clientX; ultimoY=e.touches[0].clientY; e.preventDefault(); }});
-renderer.domElement.addEventListener('touchend',()=>arrastrando=false);
-// MOUSE TAMBIEN
-let mouseDown=false; renderer.domElement.addEventListener('mousedown',e=>{mouseDown=true; ultimoX=e.clientX; ultimoY=e.clientY}); addEventListener('mousemove',e=>{ if(mouseDown){ angulo+=(e.clientX-ultimoX)*0.01; altoCam+=(e.clientY-ultimoY)*0.05; if(altoCam<10) altoCam=10; if(altoCam>60) altoCam=60; ultimoX=e.clientX; ultimoY=e.clientY; }}); addEventListener('mouseup',()=>mouseDown=false);
-
+let btnCorrer=document.getElementById('correrBtn');
+btnCorrer.addEventListener('touchstart',()=>{ corriendo=true; });
+btnCorrer.addEventListener('touchend',()=>{ corriendo=false; });
+document.getElementById('camIzq').addEventListener('touchstart',()=>{ angulo+=0.3; });
+document.getElementById('camDer').addEventListener('touchstart',()=>{ angulo-=0.3; });
+document.getElementById('camIzq').addEventListener('click',()=>{ angulo+=0.3; });
+document.getElementById('camDer').addEventListener('click',()=>{ angulo-=0.3; });
 let barrioEl=document.getElementById('barrio');
-if(enCarro){ carro.position.set(jugador.position.x,0,jugador.position.z); carro.rotation.y=jugador.rotation.y; jugador.visible=false; } else { jugador.visible=true; }
+function animate(){
+requestAnimationFrame(animate);
+let v=enCarro?0.7:(corriendo?0.6:0.28);
 let adelanteX=Math.sin(angulo), adelanteZ=Math.cos(angulo);
 let ladoX=Math.cos(angulo), ladoZ=-Math.sin(angulo);
 let mx=0, mz=0;
-if(teclas['ArrowUp']) mz=1; if(teclas['ArrowDown']) mz=-1; if(teclas['ArrowLeft']) mx=-1; if(teclas['ArrowRight']) mx=1;
-if(mx!=0||mz!=0){
-jugador.position.x+=(adelanteX*mz+ladoX*mx)*v; jugador.position.z+=(adelanteZ*mz+ladoZ*mx)*v;
-jugador.rotation.y=Math.atan2(adelanteX*mz+ladoX*mx, adelanteZ*mz+ladoZ*mx);
+if(teclas['ArrowUp']) mz=1;
+if(teclas['ArrowDown']) mz=-1;
+if(teclas['ArrowLeft']) mx=-1;
+if(teclas['ArrowRight']) mx=1;
+jugador.position.x+=(adelanteX*mz+ladoX*mx)*v;
+jugador.position.z+=(adelanteZ*mz+ladoZ*mx)*v;
+if(mx!=0||mz!=0){ jugador.rotation.y=Math.atan2(adelanteX*mz+ladoX*mx, adelanteZ*mz+ladoZ*mx); }
+if(enCarro){ carro.position.set(jugador.position.x,0,jugador.position.z); carro.rotation.y=jugador.rotation.y; jugador.visible=false; } else { jugador.visible=true; }
+let x=jugador.position.x, z=jugador.position.z;
+let b='Centro'; if(z<-150) b='La Grama'; else if(z>180) b='Porfia'; else if(x>80) b='El Buque'; else if(x<-80) b='Porfia';
+barrioEl.textContent=b;
+let dist=30;
+let camX=jugador.position.x+Math.sin(angulo)*dist;
+let camZ=jugador.position.z+Math.cos(angulo)*dist;
+camera.position.set(camX,altoCam,camZ);
+camera.lookAt(x,2,z);
+renderer.render(scene,camera);
 }
-let x=jugador.position.x, z=jugador.position.z; let b="Centro"; if(z<-150) b="La Grama"; else if(z>180) b="Porfía"; else if(z>90) b="Barzal"; else if(z>160&&x>40) b="Kirpas"; else if(z>150&&x<-80) b="Catumare"; else if(x>90) b="Río Guatiquía"; barrioEl.textContent="Estas en: "+b;
-// CAMARA ORBITA ALREDEDOR DEL JUGADOR
-let dist=30; let camX=x+Math.sin(angulo)*dist; let camZ=z+Math.cos(angulo)*dist;
-camera.position.set(camX, altoCam, camZ); camera.lookAt(x,2,z);
-renderer.render(scene,camera);} animate();
+animate();
 </script>
 </body>
 </html>
