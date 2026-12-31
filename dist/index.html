@@ -1,141 +1,169 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Villavicencio - Juego 3D</title>
-<style>
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;user-select:none}
-#hud{position:fixed;top:10px;left:10px;background:rgba(0,0,0,.7);color:#fff;padding:10px 14px;border-radius:10px;z-index:10}
-#barrio{font-size:22px;font-weight:bold;color:#ffd700}
-#controles{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:10px;border-radius:12px;text-align:center;z-index:10}
-button{padding:14px 20px;margin:4px;font-size:20px;border-radius:8px;border:0;background:#fff;color:#000;cursor:pointer}
-button:active{background:#ffd700}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Villavicencio - Juego 3D</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #87ceeb; font-family: Arial, user-select: none; }
+    #hud { position: fixed; top: 10px; left: 10px; background: rgba(0,0,0,.7); color: #fff; padding: 10px 14px; border-radius: 10px; z-index: 1; }
+    #barrio { font-size: 22px; font-weight: bold; color: #ffd700; }
+    #controles { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff; padding: 10px; border-radius: 12px; text-align: center; }
+    button { padding: 14px 20px; margin: 4px; font-size: 20px; border-radius: 8px; border: 0; background: #fff; color: #000; cursor: pointer; }
+    button:active { background: #ffd700; }
+  </style>
 </head>
 <body>
-<div id="hud"><div>📍 VILLAVICENCIO</div><div>Estás en: <span id="barrio">Centro</span></div><div>Meta, Colombia</div></div>
-<div id="controles">
-<button id="btn-up">⬆️</button><br>
-<button id="btn-left">⬅️</button>
-<button id="btn-down">⬇️</button>
-<button id="btn-right">➡️</button>
-<p style="margin:6px 0 0;font-size:13px">Mantén pulsado o usa W A S D</p>
-</div>
-<script type="module">
-import * as THREE from './three.module.js';
+  <div id="hud"><div>📍 VILLAVICENCIO</div><div>Estás en: <span id="barrio">Centro</span></div><div>Meta, Colombia</div></div>
+  <div id="controles">
+    <button id="btn-up">⬆️</button><br>
+    <button id="btn-left">⬅️</button>
+    <button id="btn-down">⬇️</button>
+    <button id="btn-right">➡️</button>
+    <p style="margin:6px 0 0; font-size:13px">Mantén pulsado o usa W A S D</p>
+  </div>
 
-const barrios=[
-{name:"Centro",x:-10,z:0,color:0xffd700},
-{name:"Barzal",x:-30,z:0,color:0x00ff88},
-{name:"La Grama",x:20,z:0,color:0x00aaff},
-{name:"San Isidro",x:0,z:-30,color:0xff66cc},
-{name:"La Porfia",x:0,z:30,color:0xff8800},
-{name:"La Esperanza",x:-30,z:-30,color:0xaa00ff},
-{name:"Villa Julia",x:-30,z:30,color:0x00ffff},
-{name:"El Buque",x:20,z:-30,color:0xffff00},
-];
+  <script type="module">
+    import * as THREE from './three.module.js';
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,500);
-const ren=new THREE.WebGLRenderer({antialias:true});
-ren.setSize(innerWidth,innerHeight);
-document.body.appendChild(ren.domElement);
+    const barrios = [
+      { name: "Centro", x: -10, z: 0, color: 0xffd700 },
+      { name: "Barzal", x: -10, z: 0, color: 0x00ff88 },
+      { name: "La Grama", x: 20, z: 0, color: 0x00aaff },
+      { name: "San Isidro", x: 2, z: -30, color: 0xff66cc },
+      { name: "La Porfía", x: 0, z: 30, color: 0xff8800 },
+      { name: "La Esperanza", x: -30, z: -30, color: 0xaa00ff },
+      { name: "Villa Julia", x: -30, z: 30, color: 0x00ffff },
+      { name: "El Buque", x: 20, z: -30, color: 0xffff00 },
+    ];
 
-scene.add(new THREE.AmbientLight(0xffffff,.75));
-const sol=new THREE.DirectionalLight(0xffffff,.85);
-sol.position.set(50,100,50);scene.add(sol);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    const cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 1, 500);
+    const ren = new THREE.WebGLRenderer({ antialias: true });
+    ren.setSize(innerWidth, innerHeight);
+    document.body.appendChild(ren.domElement);
 
-const suelo=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshLambertMaterial({color:0x3aa655}));
-suelo.rotation.x=-Math.PI/2;
-scene.add(suelo);
+    scene.add(new THREE.AmbientLight(0xffffff, .75));
+    const sol = new THREE.DirectionalLight(0xffffff, .85);
+    sol.position.set(50, 100, 50);
+    scene.add(sol);
 
-const calleMat=new THREE.MeshLambertMaterial({color:0x333333});
-const calle1=new THREE.Mesh(new THREE.PlaneGeometry(300,8),calleMat);
-calle1.rotation.x=-Math.PI/2;calle1.position.y=0.05;scene.add(calle1);
-const calle2=new THREE.Mesh(new THREE.PlaneGeometry(8,300),calleMat);
-calle2.rotation.x=-Math.PI/2;calle2.position.y=0.05;scene.add(calle2);
+    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x3a6655 }));
+    suelo.rotation.x = -Math.PI / 2;
+    scene.add(suelo);
 
-barrios.forEach(b=>{
-  for(let i=0;i<4;i++){
-    const h=4+Math.random()*10;
-    const edif=new THREE.Mesh(new THREE.BoxGeometry(4,h,4),new THREE.MeshLambertMaterial({color:b.color}));
-    const ox=(i%2===0?5:-5)+(Math.random()*4-2);
-    const oz=(i<2?5:-5)+(Math.random()*4-2);
-    edif.position.set(b.x+ox,h/2,b.z+oz);
-    scene.add(edif);
-  }
-});
+    const calleMat = new THREE.MeshLambertMaterial({ color: 0x333333 });
+    const calle1 = new THREE.Mesh(new THREE.PlaneGeometry(300, 8), calleMat);
+    calle1.rotation.x = -Math.PI / 2;
+    calle1.position.y = 0.05;
+    scene.add(calle1);
 
-const jugador=new THREE.Group();
-const cuerpo=new THREE.Mesh(new THREE.BoxGeometry(1.8,1,3.2),new THREE.MeshLambertMaterial({color:0xe63946}));
-cuerpo.position.y=0.7;
-const techo=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.7,1.8),new THREE.MeshLambertMaterial({color:0xffffff}));
-techo.position.set(0,1.4,-0.2);
-jugador.add(cuerpo,techo);
-jugador.position.set(-10,0,0);
-scene.add(jugador);
+    const calle2 = new THREE.Mesh(new THREE.PlaneGeometry(8, 300), calleMat);
+    calle2.rotation.x = -Math.PI / 2;
+    calle2.position.y = 0.05;
+    scene.add(calle2);
 
-const teclas={up:false,down:false,left:false,right:false};
-const bindBtn=(id,dir)=>{
-  const el=document.getElementById(id);
-  el.addEventListener("touchstart",e=>{e.preventDefault();teclas[dir]=true});
-  el.addEventListener("touchend",()=>teclas[dir]=false);
-  el.addEventListener("mousedown",()=>teclas[dir]=true);
-  el.addEventListener("mouseup",()=>teclas[dir]=false);
-  el.addEventListener("mouseleave",()=>teclas[dir]=false);
-};
-bindBtn("btn-up","up");bindBtn("btn-down","down");bindBtn("btn-left","left");bindBtn("btn-right","right");
+    barrios.forEach(b => {
+      for (let i = 0; i < 4; i++) {
+        const h = 4 + Math.random() * 10;
+        const edif = new THREE.Mesh(new THREE.BoxGeometry(4, h, 4), new THREE.MeshLambertMaterial({ color: b.color }));
+        const ox = (i % 2 === 0 ? 5 : -5) + (Math.random() * 4 - 2);
+        const oz = (i < 2 ? 5 : -5) + (Math.random() * 4 - 2);
+        edif.position.set(b.x + ox, h / 2, b.z + oz);
+        scene.add(edif);
+      }
+    });
 
-addEventListener("keydown",e=>{
-  const k=e.key.toLowerCase();
-  if(k==="w"||e.key==="ArrowUp")teclas.up=true;
-  if(k==="s"||e.key==="ArrowDown")teclas.down=true;
-  if(k==="a"||e.key==="ArrowLeft")teclas.left=true;
-  if(k==="d"||e.key==="ArrowRight")teclas.right=true;
-});
-addEventListener("keyup",e=>{
-  const k=e.key.toLowerCase();
-  if(k==="w"||e.key==="ArrowUp")teclas.up=false;
-  if(k==="s"||e.key==="ArrowDown")teclas.down=false;
-  if(k==="a"||e.key==="ArrowLeft")teclas.left=false;
-  if(k==="d"||e.key==="ArrowRight")teclas.right=false;
-});
+    const jugador = new THREE.Group();
+    const cuerpo = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 3.2), new THREE.MeshLambertMaterial({ color: 0xe63946 }));
+    cuerpo.position.y = 0.7;
+    const techo = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.8), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    techo.position.set(0, 1.4, -0.2);
+    jugador.add(cuerpo, techo);
+    jugador.position.set(-10, 0, 0);
+    scene.add(jugador);
 
-function actualizarBarrio(){
-  let cercano=barrios[0],min=9999;
-  barrios.forEach(b=>{
-    const d=Math.hypot(jugador.position.x-b.x,jugador.position.z-b.z);
-    if(d<min){min=d;cercano=b;}
-  });
-  document.getElementById("barrio").textContent=cercano.name;
-}
+    cam.position.set(-10, 12, 18);
+    cam.lookAt(jugador.position);
 
-function animar(){
-  requestAnimationFrame(animar);
-  if(teclas.left)jugador.rotation.y+=0.05;
-  if(teclas.right)jugador.rotation.y-=0.05;
-  if(teclas.up){
-    jugador.position.x-=Math.sin(jugador.rotation.y)*0.35;
-    jugador.position.z-=Math.cos(jugador.rotation.y)*0.35;
-  }
-  if(teclas.down){
-    jugador.position.x+=Math.sin(jugador.rotation.y)*0.25;
-    jugador.position.z+=Math.cos(jugador.rotation.y)*0.25;
-  }
-  cam.position.set(jugador.position.x+Math.sin(jugador.rotation.y)*12,jugador.position.y+7,jugador.position.z+Math.cos(jugador.rotation.y)*12);
-  cam.lookAt(jugador.position.x,jugador.position.y+1,jugador.position.z);
-  actualizarBarrio();
-  ren.render(scene,cam);
-}
-animar();
+    const mov = { up: false, down: false, left: false, right: false };
 
-addEventListener("resize",()=>{
-  cam.aspect=innerWidth/innerHeight;
-  cam.updateProjectionMatrix();
-  ren.setSize(innerWidth,innerHeight);
-});
-</script>
+    const enlazarBoton = (id, dir) => {
+      const btn = document.getElementById(id);
+      const activar = (e) => { e.preventDefault(); mov[dir] = true; };
+      const soltar = () => { mov[dir] = false; };
+      btn.addEventListener('mousedown', activar);
+      btn.addEventListener('touchstart', activar, { passive: false });
+      btn.addEventListener('mouseup', soltar);
+      btn.addEventListener('mouseleave', soltar);
+      btn.addEventListener('touchend', soltar);
+    };
+
+    enlazarBoton('btn-up', 'up');
+    enlazarBoton('btn-down', 'down');
+    enlazarBoton('btn-left', 'left');
+    enlazarBoton('btn-right', 'right');
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') mov.up = true;
+      if (k === 's' || e.key === 'ArrowDown') mov.down = true;
+      if (k === 'a' || e.key === 'ArrowLeft') mov.left = true;
+      if (k === 'd' || e.key === 'ArrowRight') mov.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') mov.up = false;
+      if (k === 's' || e.key === 'ArrowDown') mov.down = false;
+      if (k === 'a' || e.key === 'ArrowLeft') mov.left = false;
+      if (k === 'd' || e.key === 'ArrowRight') mov.right = false;
+    });
+
+    window.addEventListener('resize', () => {
+      cam.aspect = innerWidth / innerHeight;
+      cam.updateProjectionMatrix();
+      ren.setSize(innerWidth, innerHeight);
+    });
+
+    const elBarrio = document.getElementById('barrio');
+    const vel = 0.25;
+
+    function animar() {
+      requestAnimationFrame(animar);
+
+      if (mov.up) {
+        jugador.position.x -= Math.sin(jugador.rotation.y) * vel;
+        jugador.position.z -= Math.cos(jugador.rotation.y) * vel;
+      }
+      if (mov.down) {
+        jugador.position.x += Math.sin(jugador.rotation.y) * vel;
+        jugador.position.z += Math.cos(jugador.rotation.y) * vel;
+      }
+      if (mov.left) jugador.rotation.y += 0.05;
+      if (mov.right) jugador.rotation.y -= 0.05;
+
+      cam.position.x = jugador.position.x + Math.sin(jugador.rotation.y) * 14;
+      cam.position.z = jugador.position.z + Math.cos(jugador.rotation.y) * 14;
+      cam.position.y = jugador.position.y + 8;
+      cam.lookAt(jugador.position);
+
+      let masCercano = barrios[0].name;
+      let distMin = Infinity;
+      for (const b of barrios) {
+        const d = Math.hypot(jugador.position.x - b.x, jugador.position.z - b.z);
+        if (d < distMin) {
+          distMin = d;
+          masCercano = b.name;
+        }
+      }
+      elBarrio.textContent = masCercano;
+
+      ren.render(scene, cam);
+    }
+
+    animar();
+  </script>
 </body>
 </html>
