@@ -51,8 +51,18 @@ for(let i=0;i<20;i++){ casa(-100+Math.random()*180,-120+Math.random()*340,0xFFFF
 for(let i=0;i<12;i++){ edificio(-80+Math.random()*140,-150+Math.random()*300,8,10+Math.random()*12,8,0xD3D3D3); }
 function arbol(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,4),new THREE.MeshLambertMaterial({color:0x5C3317})); t.position.set(x,2,z); scene.add(t); let h=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,8),new THREE.MeshLambertMaterial({color:0x006400})); h.position.set(x,5.5,z); scene.add(h);}
 for(let i=0;i<50;i++){ arbol(-130+Math.random()*230,-240+Math.random()*480); }
-let jugador=new THREE.Group(); let cuerpo=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.8,0.8),new THREE.MeshLambertMaterial({color:0xFF0000})); cuerpo.position.y=1.2; jugador.add(cuerpo); let cabeza=new THREE.Mesh(new THREE.SphereGeometry(0.6,12,12),new THREE.MeshLambertMaterial({color:0xFFDAB9})); cabeza.position.y=2.6; jugador.add(cabeza); scene.add(jugador); jugador.position.set(0,0,0);
 
+let jugador=new THREE.Group();
+let camisa=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.7), new THREE.MeshLambertMaterial({color:0x1e90ff})); camisa.position.y=1.6; jugador.add(camisa);
+let cabeza=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9), new THREE.MeshLambertMaterial({color:0xffcc99})); cabeza.position.y=2.8; jugador.add(cabeza);
+let pelo=new THREE.Mesh(new THREE.BoxGeometry(1,0.4,1), new THREE.MeshLambertMaterial({color:0x1a1a1a})); pelo.position.y=3.35; jugador.add(pelo);
+let ojoI=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.15,0.05), new THREE.MeshLambertMaterial({color:0x000000})); ojoI.position.set(-0.2,2.85,0.46); jugador.add(ojoI);
+let ojoD=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.15,0.05), new THREE.MeshLambertMaterial({color:0x000000})); ojoD.position.set(0.2,2.85,0.46); jugador.add(ojoD);
+let piernaI=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaI.position.set(-0.32,0.45,0); jugador.add(piernaI);
+let piernaD=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaD.position.set(0.32,0.45,0); jugador.add(piernaD);
+let brazoI=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoI.position.set(-0.85,1.6,0); jugador.add(brazoI);
+let brazoD=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoD.position.set(0.85,1.6,0); jugador.add(brazoD);
+scene.add(jugador);
 // CAMARA QUE GIRA
 let angulo=0; // 0 = detras del jugador
 let arrastrando=false, ultimoX=0, ultimoY=0, altoCam=26;
