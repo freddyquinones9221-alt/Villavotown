@@ -61,7 +61,17 @@ let ojoD=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.15,0.05), new THREE.MeshLam
 let piernaI=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaI.position.set(-0.32,0.45,0); jugador.add(piernaI);
 let piernaD=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.9,0.6), new THREE.MeshLambertMaterial({color:0x222222})); piernaD.position.set(0.32,0.45,0); jugador.add(piernaD);
 let brazoI=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoI.position.set(-0.85,1.6,0); jugador.add(brazoI);
-let brazoD=new THREE.Mesh(new THREE.BoxGeometry(0.35,1,0.5), new THREE.MeshLambertMaterial({color:0x1e90ff})); brazoD.position.set(0.85,1.6,0); jugador.add(brazoD);
+let carro=new THREE.Group();
+let cuerpoCarro=new THREE.Mesh(new THREE.BoxGeometry(3,0.8,1.6), new THREE.MeshLambertMaterial({color:0xff0000})); cuerpoCarro.position.y=0.7; carro.add(cuerpoCarro);
+let techoCarro=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.7,1.4), new THREE.MeshLambertMaterial({color:0xff0000})); techoCarro.position.y=1.4; carro.add(techoCarro);
+let llanta1=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta1.rotation.x=Math.PI/2; llanta1.position.set(-1,0.4,0.9); carro.add(llanta1);
+let llanta2=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta2.rotation.x=Math.PI/2; llanta2.position.set(1,0.4,0.9); carro.add(llanta2);
+let llanta3=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta3.rotation.x=Math.PI/2; llanta3.position.set(-1,0.4,-0.9); carro.add(llanta3);
+let llanta4=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); llanta4.rotation.x=Math.PI/2; llanta4.position.set(1,0.4,-0.9); carro.add(llanta4);
+carro.position.set(5,0,5); scene.add(carro);
+let enCarro=false;
+let btnCarro=document.createElement('button'); btnCarro.textContent='🚗 CARRO'; btnCarro.style.position='fixed'; btnCarro.style.bottom='110px'; btnCarro.style.right='10px'; btnCarro.style.zIndex='99'; btnCarro.style.padding='12px'; document.body.appendChild(btnCarro);
+btnCarro.addEventListener('touchstart',()=>{ enCarro=!enCarro; if(enCarro){ jugador.position.set(carro.position.x,0,carro.position.z); btnCarro.textContent='🚶 BAJARSE'; } else { btnCarro.textContent='🚗 CARRO'; } });
 scene.add(jugador);
 // CAMARA QUE GIRA
 let angulo=0; // 0 = detras del jugador
@@ -82,7 +92,7 @@ renderer.domElement.addEventListener('touchend',()=>arrastrando=false);
 let mouseDown=false; renderer.domElement.addEventListener('mousedown',e=>{mouseDown=true; ultimoX=e.clientX; ultimoY=e.clientY}); addEventListener('mousemove',e=>{ if(mouseDown){ angulo+=(e.clientX-ultimoX)*0.01; altoCam+=(e.clientY-ultimoY)*0.05; if(altoCam<10) altoCam=10; if(altoCam>60) altoCam=60; ultimoX=e.clientX; ultimoY=e.clientY; }}); addEventListener('mouseup',()=>mouseDown=false);
 
 let barrioEl=document.getElementById('barrio');
-function animate(){requestAnimationFrame(animate); let v=corriendo?0.6:0.28;
+if(enCarro){ carro.position.set(jugador.position.x,0,jugador.position.z); carro.rotation.y=jugador.rotation.y; jugador.visible=false; } else { jugador.visible=true; }
 let adelanteX=Math.sin(angulo), adelanteZ=Math.cos(angulo);
 let ladoX=Math.cos(angulo), ladoZ=-Math.sin(angulo);
 let mx=0, mz=0;
