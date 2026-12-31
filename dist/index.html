@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>VILLAVICENCIO CAMARA</title>
+<title>VILLAVICENCIO CARRO</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
@@ -16,12 +16,14 @@ body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:
 #run{width:62px;height:62px;background:#FF5722;font-size:11px;font-weight:bold}
 #camBtns{position:fixed;bottom:95px;right:15px;z-index:20;display:flex;gap:8px}
 #camBtns button{width:50px;height:50px;font-size:22px;border-radius:50%;border:2px solid white;background:rgba(0,100,255,.8);color:white}
+#carBtn{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);z-index:30;display:none;background:#00C853;color:white;border:3px solid white;padding:12px 25px;border-radius:30px;font-size:18px;font-weight:bold}
 </style>
 </head>
 <body>
-<div id="hud"><h1>📍 VILLAVICENCIO</h1><p id="barrio">Estas en: Centro</p><p>Arrastra para girar cámara</p></div>
-<div id="ayuda">👆 Arrastra pantalla = girar</div>
+<div id="hud"><h1>📍 VILLAVICENCIO</h1><p id="barrio">Estas en: Centro</p><p id="estado">🚶 Caminando - busca el carro rojo</p></div>
+<div id="ayuda">👆 Arrastra = girar cámara</div>
 <div id="camBtns"><button id="camIzq">↩️</button><button id="camDer">↪️</button></div>
+<button id="carBtn">🚗 MANEJAR</button>
 <div id="controls"><button id="izq">⬅️</button><button id="up">⬆️</button><button id="der">➡️</button><button id="down">⬇️</button><button id="run">🏃<br>CORRER</button></div>
 <script>
 let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb);
@@ -31,10 +33,7 @@ scene.add(new THREE.AmbientLight(0xffffff,0.9));
 let sol=new THREE.DirectionalLight(0xffffff,0.7); sol.position.set(80,150,80); scene.add(sol);
 let suelo=new THREE.Mesh(new THREE.PlaneGeometry(300,520),new THREE.MeshLambertMaterial({color:0x5da85d})); suelo.rotation.x=-Math.PI/2; scene.add(suelo);
 function calle(x,z,w,l,color=0x333333){let c=new THREE.Mesh(new THREE.BoxGeometry(w,0.3,l),new THREE.MeshLambertMaterial({color:color})); c.position.set(x,0.15,z); scene.add(c);}
-calle(105,0,22,520,0x1E90FF);
-calle(0,0,10,520,0x222222); calle(-40,0,6,520); calle(40,0,6,520);
-calle(0,-240,10,40,0x444444); calle(0,240,10,40,0x444444);
-calle(0,-170,220,7); calle(0,-80,220,7); calle(0,0,220,7); calle(0,80,220,7); calle(0,160,220,7); calle(0,220,220,7);
+calle(105,0,22,520,0x1E90FF); calle(0,0,10,520,0x222222); calle(-40,0,6,520); calle(40,0,6,520); calle(0,-240,10,40,0x444444); calle(0,240,10,40,0x444444); calle(0,-170,220,7); calle(0,-80,220,7); calle(0,0,220,7); calle(0,80,220,7); calle(0,160,220,7); calle(0,220,220,7);
 function edificio(x,z,w,h,d,color){let e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:color})); e.position.set(x,h/2,z); scene.add(e); let t=new THREE.Mesh(new THREE.BoxGeometry(w+0.5,0.5,d+0.5),new THREE.MeshLambertMaterial({color:0x222222})); t.position.set(x,h+0.2,z); scene.add(t);}
 function casa(x,z,color){let b=new THREE.Mesh(new THREE.BoxGeometry(6,4,6),new THREE.MeshLambertMaterial({color:color})); b.position.set(x,2,z); scene.add(b); let te=new THREE.Mesh(new THREE.ConeGeometry(5,3,4),new THREE.MeshLambertMaterial({color:0x8B0000})); te.position.set(x,5.5,z); te.rotation.y=Math.PI/4; scene.add(te); let p=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.5,0.3),new THREE.MeshLambertMaterial({color:0x5C3317})); p.position.set(x,1.25,z+3.1); scene.add(p);}
 for(let i=0;i<5;i++){ casa(-50+i*10,-190,0xFFFF00); casa(-50+i*10,-175,0xFFFFFF); }
@@ -51,41 +50,23 @@ for(let i=0;i<20;i++){ casa(-100+Math.random()*180,-120+Math.random()*340,0xFFFF
 for(let i=0;i<12;i++){ edificio(-80+Math.random()*140,-150+Math.random()*300,8,10+Math.random()*12,8,0xD3D3D3); }
 function arbol(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,4),new THREE.MeshLambertMaterial({color:0x5C3317})); t.position.set(x,2,z); scene.add(t); let h=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,8),new THREE.MeshLambertMaterial({color:0x006400})); h.position.set(x,5.5,z); scene.add(h);}
 for(let i=0;i<50;i++){ arbol(-130+Math.random()*230,-240+Math.random()*480); }
+
+// CARRO MANEJABLE - rojo, al lado tuyo al inicio
+let miCarro=new THREE.Group(); miCarro.position.set(6,0,6); miCarro.rotation.y=0;
+let carBase=new THREE.Mesh(new THREE.BoxGeometry(4.5,1.2,2.2),new THREE.MeshLambertMaterial({color:0xFF0000})); carBase.position.y=0.8; miCarro.add(carBase);
+let carCab=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.1,2),new THREE.MeshLambertMaterial({color:0x111111})); carCab.position.y=1.9; miCarro.add(carCab);
+let carTecho=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.3,2),new THREE.MeshLambertMaterial({color:0xFF0000})); carTecho.position.y=2.5; miCarro.add(carTecho);
+let ruedas=[];
+for(let dx of [-1.4,1.4]) for(let dz of [-1.1,1.1]){ let r=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.4,10),new THREE.MeshLambertMaterial({color:0x000000})); r.rotation.x=Math.PI/2; r.position.set(dx,0.55,dz); miCarro.add(r); ruedas.push(r); }
+scene.add(miCarro);
+// otros carros de adorno
+function carroAdorno(x,z,color){let g=new THREE.Group(); g.position.set(x,0,z); let b=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,2),new THREE.MeshLambertMaterial({color:color})); b.position.y=0.8; g.add(b); let c=new THREE.Mesh(new THREE.BoxGeometry(2.2,1,1.8),new THREE.MeshLambertMaterial({color:0x111111})); c.position.y=1.9; g.add(c); scene.add(g);}
+carroAdorno(-20,4,0x0000FF); carroAdorno(40,-4,0xFFFF00);
+
 let jugador=new THREE.Group(); let cuerpo=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.8,0.8),new THREE.MeshLambertMaterial({color:0xFF0000})); cuerpo.position.y=1.2; jugador.add(cuerpo); let cabeza=new THREE.Mesh(new THREE.SphereGeometry(0.6,12,12),new THREE.MeshLambertMaterial({color:0xFFDAB9})); cabeza.position.y=2.6; jugador.add(cabeza); scene.add(jugador); jugador.position.set(0,0,0);
 
-// CAMARA QUE GIRA
-let angulo=0; // 0 = detras del jugador
-let arrastrando=false, ultimoX=0, ultimoY=0, altoCam=26;
-let teclas={}; let corriendo=false;
+let angulo=0, arrastrando=false, ultimoX=0, ultimoY=0, altoCam=26;
+let teclas={}; let corriendo=false; let manejando=false; let velocidadCarro=0; let anguloCarro=0;
+let estadoEl=document.getElementById('estado'); let carBtn=document.getElementById('carBtn'); let barrioEl=document.getElementById('barrio');
 addEventListener('keydown',e=>teclas[e.key]=true); addEventListener('keyup',e=>teclas[e.key]=false);
-function bind(id,key){let b=document.getElementById(id); b.addEventListener('touchstart',e=>{e.preventDefault(); e.stopPropagation(); teclas[key]=true}); b.addEventListener('touchend',e=>{e.stopPropagation(); teclas[key]=false}); b.addEventListener('mousedown',e=>{e.stopPropagation(); teclas[key]=true}); b.addEventListener('mouseup',()=>teclas[key]=false);}
-bind('up','ArrowUp'); bind('down','ArrowDown'); bind('izq','ArrowLeft'); bind('der','ArrowRight');
-let rb=document.getElementById('run'); rb.addEventListener('touchstart',e=>{e.preventDefault(); e.stopPropagation(); corriendo=true}); rb.addEventListener('touchend',()=>corriendo=false); rb.addEventListener('mousedown',e=>{e.stopPropagation(); corriendo=true}); rb.addEventListener('mouseup',()=>corriendo=false);
-// BOTONES GIRAR CAMARA
-document.getElementById('camIzq').addEventListener('touchstart',e=>{e.preventDefault(); angulo-=0.5}); document.getElementById('camIzq').addEventListener('click',()=>angulo-=0.5);
-document.getElementById('camDer').addEventListener('touchstart',e=>{e.preventDefault(); angulo+=0.5}); document.getElementById('camDer').addEventListener('click',()=>angulo+=0.5);
-// ARRASTRAR EN PANTALLA PARA GIRAR CAMARA
-renderer.domElement.addEventListener('touchstart',e=>{ if(e.touches.length==1){ arrastrando=true; ultimoX=e.touches[0].clientX; ultimoY=e.touches[0].clientY; }});
-renderer.domElement.addEventListener('touchmove',e=>{ if(arrastrando && e.touches.length==1){ let dx=e.touches[0].clientX-ultimoX; let dy=e.touches[0].clientY-ultimoY; angulo+=dx*0.01; altoCam+=dy*0.05; if(altoCam<10) altoCam=10; if(altoCam>60) altoCam=60; ultimoX=e.touches[0].clientX; ultimoY=e.touches[0].clientY; e.preventDefault(); }});
-renderer.domElement.addEventListener('touchend',()=>arrastrando=false);
-// MOUSE TAMBIEN
-let mouseDown=false; renderer.domElement.addEventListener('mousedown',e=>{mouseDown=true; ultimoX=e.clientX; ultimoY=e.clientY}); addEventListener('mousemove',e=>{ if(mouseDown){ angulo+=(e.clientX-ultimoX)*0.01; altoCam+=(e.clientY-ultimoY)*0.05; if(altoCam<10) altoCam=10; if(altoCam>60) altoCam=60; ultimoX=e.clientX; ultimoY=e.clientY; }}); addEventListener('mouseup',()=>mouseDown=false);
-
-let barrioEl=document.getElementById('barrio');
-function animate(){requestAnimationFrame(animate); let v=corriendo?0.6:0.28;
-let adelanteX=Math.sin(angulo), adelanteZ=Math.cos(angulo);
-let ladoX=Math.cos(angulo), ladoZ=-Math.sin(angulo);
-let mx=0, mz=0;
-if(teclas['ArrowUp']) mz=1; if(teclas['ArrowDown']) mz=-1; if(teclas['ArrowLeft']) mx=-1; if(teclas['ArrowRight']) mx=1;
-if(mx!=0||mz!=0){
-jugador.position.x+=(adelanteX*mz+ladoX*mx)*v; jugador.position.z+=(adelanteZ*mz+ladoZ*mx)*v;
-jugador.rotation.y=Math.atan2(adelanteX*mz+ladoX*mx, adelanteZ*mz+ladoZ*mx);
-}
-let x=jugador.position.x, z=jugador.position.z; let b="Centro"; if(z<-150) b="La Grama"; else if(z>180) b="Porfía"; else if(z>90) b="Barzal"; else if(z>160&&x>40) b="Kirpas"; else if(z>150&&x<-80) b="Catumare"; else if(x>90) b="Río Guatiquía"; barrioEl.textContent="Estas en: "+b;
-// CAMARA ORBITA ALREDEDOR DEL JUGADOR
-let dist=30; let camX=x+Math.sin(angulo)*dist; let camZ=z+Math.cos(angulo)*dist;
-camera.position.set(camX, altoCam, camZ); camera.lookAt(x,2,z);
-renderer.render(scene,camera);} animate();
-</script>
-</body>
-</html>
+function bind(id,key){let b=document.getElementById(id); b.addEventListener('touchstart',e=>{
