@@ -6,61 +6,46 @@
 <title>VILLAVICENCIO</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
-#hud{position:fixed;top:10px;left:10px;z-index:10;background:rgba(0,0,0,.75);color:white;padding:10px 12px;border-radius:12px}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
+#hud{position:fixed;top:10px;left:10px;z-index:10;background:rgba(0,0,0,.75);color:white;padding:10px;border-radius:12px}
 #hud h1{margin:0;font-size:18px}
 #hud p{margin:2px 0;font-size:13px}
-#joy{position:fixed;bottom:25px;left:25px;width:120px;height:120px;background:rgba(255,255,255,.35);border:2px solid white;border-radius:50%;z-index:10;touch-action:none}
-#stick{position:absolute;left:35px;top:35px;width:50px;height:50px;background:rgba(0,0,0,.7);border:2px solid white;border-radius:50%}
-#btns{position:fixed;bottom:30px;right:20px;z-index:10;display:flex;gap:10px}
-#btns button{width:65px;height:65px;font-size:13px;font-weight:bold;border-radius:50%;border:2px solid white;color:white}
-#run{background:#FF5722}
-#jump{background:#2196F3}
-#cam{background:#4CAF50}
+#controls{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:8px;align-items:center}
+#controls button{width:60px;height:60px;font-size:26px;border-radius:50%;border:2px solid white;background:rgba(0,0,0,.6);color:white}
+#run{width:70px;height:70px;background:#FF5722;font-size:12px;font-weight:bold}
 </style>
 </head>
 <body>
-<div id="hud"><h1>📍 VILLAVICENCIO</h1><p id="barrio">Estas en: Centro</p><p>Usa la palanca para caminar</p></div>
-<div id="joy"><div id="stick"></div></div>
-<div id="btns"><button id="cam">📷<br>CAMARA</button><button id="jump">⬆️<br>SALTAR</button><button id="run">🏃<br>CORRER</button></div>
+<div id="hud"><h1>📍 VILLAVICENCIO</h1><p id="barrio">Estas en: Centro</p><p>Usa las flechas para caminar</p></div>
+<div id="controls"><button id="izq">⬅️</button><button id="up">⬆️</button><button id="der">➡️</button><button id="down">⬇️</button><button id="run">🏃<br>CORRER</button></div>
 <script>
-let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb); scene.fog=new THREE.Fog(0x87ceeb,80,220);
+let scene=new THREE.Scene(); scene.background=new THREE.Color(0x87ceeb);
 let camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,500);
-let renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; document.body.appendChild(renderer.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,0.85));
-let sol=new THREE.DirectionalLight(0xffffff,0.9); sol.position.set(60,100,40); sol.castShadow=true; scene.add(sol);
-let suelo=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshLambertMaterial({color:0x5da85d})); suelo.rotation.x=-Math.PI/2; suelo.receiveShadow=true; scene.add(suelo);
-function nube(x,z){let g=new THREE.Group(); for(let i=0;i<3;i++){let s=new THREE.Mesh(new THREE.SphereGeometry(4-i*0.5,8,8),new THREE.MeshLambertMaterial({color:0xffffff})); s.position.set(i*4,0,0); g.add(s);} g.position.set(x,38,z); scene.add(g); return g;}
-let nubes=[nube(-60,-60),nube(40,-80),nube(80,60),nube(-80,70)];
-function calle(x,z,w,l){let a=new THREE.Mesh(new THREE.BoxGeometry(w+2,0.3,l+2),new THREE.MeshLambertMaterial({color:0xcccccc})); a.position.set(x,0.15,z); scene.add(a); let c=new THREE.Mesh(new THREE.BoxGeometry(w,0.35,l),new THREE.MeshLambertMaterial({color:0x333333})); c.position.set(x,0.17,z); scene.add(c);}
-calle(0,0,260,8); calle(0,0,8,260); calle(0,45,260,7); calle(0,-45,260,7); calle(45,0,7,260); calle(-45,0,7,260); calle(90,0,7,260); calle(-90,0,7,260); calle(0,90,260,7); calle(0,-90,260,7);
-function ventana(p,px,py,pz){let v=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,0.1),new THREE.MeshLambertMaterial({color:0xFFFFAA})); v.position.set(px,py,pz); p.add(v);}
-function puerta(p,px,py,pz){let d=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.6,0.15),new THREE.MeshLambertMaterial({color:0x5C3317})); d.position.set(px,py,pz); p.add(d);}
-function edificio(x,z,w,h,d,color){let g=new THREE.Group(); g.position.set(x,0,z); let c=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:color})); c.position.y=h/2; c.castShadow=true; g.add(c); let t=new THREE.Mesh(new THREE.BoxGeometry(w+0.6,0.6,d+0.6),new THREE.MeshLambertMaterial({color:0x222222})); t.position.y=h+0.3; g.add(t); for(let y=3;y<h-1;y+=3) for(let xx=-w/2+1.5;xx<w/2;xx+=2.5){ventana(g,xx,y,d/2+0.05); ventana(g,xx,y,-d/2-0.05);} puerta(g,0,1.3,d/2+0.08); scene.add(g);}
-function casa(x,z,color,tc=0x8B0000){let g=new THREE.Group(); g.position.set(x,0,z); let b=new THREE.Mesh(new THREE.BoxGeometry(7,4.5,7),new THREE.MeshLambertMaterial({color:color})); b.position.y=2.25; b.castShadow=true; g.add(b); let te=new THREE.Mesh(new THREE.ConeGeometry(6,3.2,4),new THREE.MeshLambertMaterial({color:tc})); te.position.y=6; te.rotation.y=Math.PI/4; g.add(te); ventana(g,-2,2.5,3.55); ventana(g,2,2.5,3.55); puerta(g,0,1.3,3.55); scene.add(g);}
-edificio(-22,-22,11,24,11,0xE8E8E8); edificio(-22,22,11,19,11,0xFFD700); edificio(22,-22,12,28,12,0xB0C4DE); edificio(22,22,11,21,11,0xFFFFFF); edificio(-68,-22,10,16,10,0xFFA500); edificio(68,22,10,25,10,0x9370DB); edificio(-68,68,12,18,12,0x00CED1); edificio(68,-68,10,26,10,0xFF7F50);
-casa(-16,16,0xFFFFCC); casa(-28,16,0xFFCCCC); casa(-16,-16,0xCCFFCC); casa(16,16,0xCCE5FF); casa(28,-16,0xFFE5CC); casa(58,58,0xFFD700,0x333333); casa(70,58,0xFFFFFF); casa(58,70,0xFF9999); casa(70,70,0x99FF99);
-for(let i=0;i<5;i++){casa(-60+i*9,-60,0xFFCC99); casa(-60+i*9,-72,0xCCFFCC); casa(-82,-60+i*9,0xFFFFAA);}
-for(let i=0;i<8;i++) casa(-100+Math.random()*200,-100+Math.random()*200,0xFFFFFF);
-for(let i=0;i<6;i++) edificio(-100+Math.random()*200,-100+Math.random()*200,9,12+Math.random()*12,9,0xD3D3D3);
-function arbol(x,z){let g=new THREE.Group(); g.position.set(x,0,z); let t=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.6,4),new THREE.MeshLambertMaterial({color:0x5C3317})); t.position.y=2; g.add(t); let h=new THREE.Mesh(new THREE.SphereGeometry(2.8,10,10),new THREE.MeshLambertMaterial({color:0x006400})); h.position.y=5.5; h.castShadow=true; g.add(h); scene.add(g);}
-for(let i=0;i<28;i++) arbol(-110+Math.random()*220,-110+Math.random()*220);
-function poste(x,z){let p=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,7),new THREE.MeshLambertMaterial({color:0x333333})); p.position.set(x,3.5,z); scene.add(p); let l=new THREE.Mesh(new THREE.SphereGeometry(0.6,8,8),new THREE.MeshLambertMaterial({color:0xFFFF00})); l.position.set(x,7.2,z); scene.add(l);}
-for(let i=-100;i<=100;i+=25){poste(i,6); poste(i,-6); poste(6,i); poste(-6,i);}
-let carros=[];
-function carro(x,z,color){let g=new THREE.Group(); g.position.set(x,0.5,z); let b=new THREE.Mesh(new THREE.BoxGeometry(4,1.2,2),new THREE.MeshLambertMaterial({color:color})); b.position.y=0.8; g.add(b); let cab=new THREE.Mesh(new THREE.BoxGeometry(2.2,1,1.8),new THREE.MeshLambertMaterial({color:0x111111})); cab.position.y=1.9; g.add(cab); scene.add(g); carros.push(g); return g;}
-let c1=carro(-30,4,0xFF0000); let c2=carro(40,-4,0x0000FF); let c3=carro(4,60,0xFFFF00); let c4=carro(-4,-60,0x00FF00);
-let jugador=new THREE.Group();
-let piernas=new THREE.Mesh(new THREE.BoxGeometry(1,1,0.7),new THREE.MeshLambertMaterial({color:0x0000FF})); piernas.position.y=0.5; jugador.add(piernas);
-let cuerpo=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.6,0.8),new THREE.MeshLambertMaterial({color:0xFF0000})); cuerpo.position.y=1.8; jugador.add(cuerpo);
-let cabeza=new THREE.Mesh(new THREE.SphereGeometry(0.6,14,14),new THREE.MeshLambertMaterial({color:0xFFDAB9})); cabeza.position.y=3.1; jugador.add(cabeza);
-let gorra=new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.65,0.3,14),new THREE.MeshLambertMaterial({color:0x000000})); gorra.position.y=3.5; jugador.add(gorra);
-scene.add(jugador);
-
-// CONTROLES NUEVOS
-let joyX=0, joyY=0, corriendo=false, saltando=false, velY=0, enSuelo=true, camaraLejos=false;
-let joy=document.getElementById('joy'), stick=document.getElementById('stick');
-function moverJoy(e){let r=joy.getBoundingClientRect(); let cx=r.left+r.width/2, cy=r.top+r.height/2; let t=e.touches?e.touches[0]:e; let dx=t.clientX-cx, dy=t.clientY-cy; let d=Math.sqrt(dx*dx+dy*dy); let max=35; if(d>max){dx=dx/d*max; dy=dy/d*max;} stick.style.left=(35+dx)+'px'; stick.style.top=(35+dy)+'px'; joyX=dx/max; joyY=dy/max;}
-function soltarJoy(){stick.style.left='35px'; stick.style.top='35px'; joyX=0; joyY=0;}
-joy.addEventListener('touchstart',e=>{e.preventDefault(); moverJoy(e)}); joy.addEventListener('touchmove',e=>{e.preventDefault(); moverJoy(e)}); joy.addEventListener('touchend',soltarJoy);
-let teclas={}; addEventListener('keydown',e=>teclas[e.key]=true); addEventListener('keyup',e=>teclas[e.key]=false
+let renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.9));
+let sol=new THREE.DirectionalLight(0xffffff,0.7); sol.position.set(50,100,50); scene.add(sol);
+let suelo=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshLambertMaterial({color:0x4caf50})); suelo.rotation.x=-Math.PI/2; scene.add(suelo);
+function calle(x,z,w,l){let c=new THREE.Mesh(new THREE.BoxGeometry(w,0.2,l),new THREE.MeshLambertMaterial({color:0x333333})); c.position.set(x,0.1,z); scene.add(c);}
+calle(0,0,240,8); calle(0,0,8,240); calle(0,40,240,6); calle(0,-40,240,6); calle(40,0,6,240); calle(-40,0,6,240); calle(80,0,6,240); calle(-80,0,6,240); calle(0,80,240,6); calle(0,-80,240,6);
+function edificio(x,z,w,h,d,color){let e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:color})); e.position.set(x,h/2,z); scene.add(e); let t=new THREE.Mesh(new THREE.BoxGeometry(w+0.5,0.4,d+0.5),new THREE.MeshLambertMaterial({color:0x222222})); t.position.set(x,h+0.2,z); scene.add(t);}
+function casa(x,z,color){let b=new THREE.Mesh(new THREE.BoxGeometry(6,4,6),new THREE.MeshLambertMaterial({color:color})); b.position.set(x,2,z); scene.add(b); let te=new THREE.Mesh(new THREE.ConeGeometry(5,3,4),new THREE.MeshLambertMaterial({color:0x8B0000})); te.position.set(x,5.5,z); te.rotation.y=Math.PI/4; scene.add(te); let p=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.5,0.3),new THREE.MeshLambertMaterial({color:0x5C3317})); p.position.set(x,1.25,z+3.1); scene.add(p);}
+edificio(-20,-20,10,22,10,0xFFD700); edificio(-20,20,10,18,10,0x00BFFF); edificio(20,-20,12,26,12,0xFF6347); edificio(20,20,10,20,10,0xFFFFFF); edificio(-60,-20,10,16,10,0xFFA500); edificio(60,20,10,24,10,0x9370DB); edificio(-60,60,12,20,12,0x00CED1); edificio(60,-60,10,28,10,0xFF1493);
+casa(-15,15,0xFFFF00); casa(-25,15,0xFF9999); casa(-15,-15,0x99FF99); casa(15,15,0x99CCFF); casa(25,-15,0xFFCC99); casa(-30,30,0xFFFFFF); casa(30,30,0xFFFFAA); casa(-30,-30,0xFFAAFF); casa(30,-30,0xAAFFFF);
+casa(55,55,0xFFD700); casa(65,55,0xFFFFFF); casa(55,65,0xFF9999); casa(65,65,0x99FF99); edificio(70,45,8,12,8,0xFF6347); casa(50,75,0x99CCFF); casa(70,75,0xFFFF00);
+for(let i=0;i<6;i++){casa(-55+i*8,-55,0xFFCC99); casa(-55+i*8,-65,0x99FF99); casa(-75,-55+i*8,0xFFFF99);}
+edificio(-70,-70,8,14,8,0x00BFFF);
+for(let i=0;i<10;i++){casa(-90+Math.random()*180,-90+Math.random()*180,0xFFFFFF);}
+for(let i=0;i<8;i++){edificio(-90+Math.random()*180,-90+Math.random()*180,8,10+Math.random()*12,8,0xFFA500);}
+function arbol(x,z){let t=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,4),new THREE.MeshLambertMaterial({color:0x5C3317})); t.position.set(x,2,z); scene.add(t); let h=new THREE.Mesh(new THREE.SphereGeometry(2.5,8,8),new THREE.MeshLambertMaterial({color:0x006400})); h.position.set(x,5.5,z); scene.add(h);}
+for(let i=0;i<20;i++){arbol(-100+Math.random()*200,-100+Math.random()*200);}
+let jugador=new THREE.Group(); let cuerpo=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.8,0.8),new THREE.MeshLambertMaterial({color:0xFF0000})); cuerpo.position.y=1.2; jugador.add(cuerpo); let cabeza=new THREE.Mesh(new THREE.SphereGeometry(0.6,12,12),new THREE.MeshLambertMaterial({color:0xFFDAB9})); cabeza.position.y=2.6; jugador.add(cabeza); scene.add(jugador); jugador.position.set(0,0,0);
+let teclas={}; let corriendo=false;
+addEventListener('keydown',e=>teclas[e.key]=true); addEventListener('keyup',e=>teclas[e.key]=false);
+function bind(id,key){let b=document.getElementById(id); b.addEventListener('touchstart',e=>{e.preventDefault(); teclas[key]=true}); b.addEventListener('touchend',()=>teclas[key]=false); b.addEventListener('mousedown',()=>teclas[key]=true); b.addEventListener('mouseup',()=>teclas[key]=false);}
+bind('up','ArrowUp'); bind('down','ArrowDown'); bind('izq','ArrowLeft'); bind('der','ArrowRight');
+let rb=document.getElementById('run'); rb.addEventListener('touchstart',e=>{e.preventDefault(); corriendo=true}); rb.addEventListener('touchend',()=>corriendo=false); rb.addEventListener('mousedown',()=>corriendo=true); rb.addEventListener('mouseup',()=>corriendo=false);
+let barrioEl=document.getElementById('barrio');
+function animate(){requestAnimationFrame(animate); let v=corriendo?0.55:0.25; if(teclas['ArrowUp']){jugador.position.z-=v; jugador.rotation.y=0;} if(teclas['ArrowDown']){jugador.position.z+=v; jugador.rotation.y=Math.PI;} if(teclas['ArrowLeft']){jugador.position.x-=v; jugador.rotation.y=-Math.PI/2;} if(teclas['ArrowRight']){jugador.position.x+=v; jugador.rotation.y=Math.PI/2;} let x=jugador.position.x, z=jugador.position.z; let b="Centro"; if(x<-30&&z>30) b="Porfía"; else if(x>30&&z>30) b="Barzal"; else if(z<-30) b="La Grama"; else if(x>30) b="Barzal"; barrioEl.textContent="Estas en: "+b; camera.position.set(x,18,z+18); camera.lookAt(x,1,z); renderer.render(scene,camera);} animate();
+</script>
+</body>
+</html>
