@@ -3,7 +3,7 @@
 Villavicencio in 3D, in your browser. Walk, drive, ride buseta or fly over the city, alone por with friends.
 **[Play at villavo.town](https://villavo.town)**
 
-![Villavotown](dist/Screenshot_20261231-010214.png
+![Villavotown](dist/Screenshot_20261231-010214.png)
 
 ## What's inside
 - The urban area of Villavicencio, with terrain, streets, buildings and trees made from open data.
